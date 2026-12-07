@@ -43,6 +43,20 @@ GRO es una empresa **comercializadora y representante** con oficina en Av. Angam
 19. ¿Por qué GRO?
 20. Contacto
 
+## 3b. Referencias del mercado chileno (2026)
+
+| Fuente | Dato |
+|---|---|
+| PlooStudio, tarifario 2026 (sin IVA) | Valor hora: junior $8.000–15.000 · intermedio $18.000–35.000 · senior $40.000–75.000 · agencia $80.000–150.000 |
+| PlooStudio | Recargo por tamaño de cliente: PyME +35 % · gran empresa +80 %. Incluir 2-3 rondas de cambios; los cambios extra se cobran +15–25 % |
+| curso-diseno-grafico.org (2026) | Diseño gráfico general freelance: $15.000–30.000 por hora |
+| Cronoshare.cl (ene-2026) | Diseñador en Chile: $20.000–60.000 por hora (junior $20–30 mil, senior $50–60 mil) |
+| Blucactus.cl (agencia) | Plan básico de presentación PowerPoint entre ~$250.000 y $400.000 (dato no verificado) |
+
+**Precio por diapositiva:** con los valores hora anteriores, una diapositiva corporativa con contenido sale entre **$15.000 y $35.000**. Eso da **$300.000–700.000** por 20 diapositivas. Una agencia cobraría $1.200.000 o más.
+
+**Conclusión:** para un cliente PyME como GRO, el rango realista va de **$400.000 a $650.000**. Si cobras menos de $300.000, estás bajo el mercado. Si cobras más de $800.000, ya es precio de agencia.
+
 ## 4. Cálculo de horas
 
 | Tarea | Horas |
