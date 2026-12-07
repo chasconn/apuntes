@@ -94,3 +94,30 @@ GRO es una empresa **comercializadora y representante** con oficina en Av. Angam
 - Si quieres recibir **$550.000 líquidos**, la boleta debe ser de **$648.968 bruto** (550.000 / 0,8475).
 
 Deja claro en la cotización si el precio es **bruto** o **líquido**.
+
+## 7. Precio ajustado (trabajo con IA, equipo que recién parte)
+
+La IA reduce las horas de trabajo, pero no las elimina: hay que revisar el material, corregir lo que la IA genere, pasar fotos y logos, coordinar con el cliente y hacer las rondas de cambios.
+
+| Tarea | Horas |
+|---|---|
+| Revisar y ordenar el material | 2 |
+| Estructura y textos con IA, más corrección | 2 |
+| Diseño con IA y ajustes a mano (fotos, logos, alineación) | 5 |
+| Rondas de cambios | 2-3 |
+| Coordinación con el cliente | 1 |
+| **Total** | **~12 h** |
+
+12 h a $15.000 (piso del nivel junior-intermedio) = **$180.000**
+
+| Paquete | Incluye | Precio |
+|---|---|---|
+| Básico | 12-15 diapositivas, 1 ronda de cambios, PDF | **$150.000** |
+| **Estándar (recomendado)** | 20 diapositivas, 2 rondas de cambios, PPTX + PDF | **$220.000** |
+| Completo | Lo del Estándar + versión de 1 página para correo + textos de drones, limpieza y HDPE | **$300.000** |
+
+Extras: diapositiva adicional $10.000 · ronda de cambios extra $25.000.
+
+Boleta de honorarios: $220.000 bruto → $186.450 líquido. Para recibir $220.000 líquidos, la boleta debe ser de $259.587.
+
+No bajar de ~$150.000: bajo eso se cobra menos que el piso junior del mercado.
