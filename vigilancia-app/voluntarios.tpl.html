@@ -3,16 +3,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mis turnos de vigilancia</title>
-<meta name="claude:search" content="Página pública de consulta para voluntarios de vigilancia: cada persona busca su nombre y ve sus turnos, horarios y con quién le toca, o revisa los turnos de cualquier día. Es una agenda o rol de guardia de solo lectura, pensada para el teléfono y sin necesidad de iniciar sesión.">
+<meta name="claude:search" content="Página de acceso para voluntarios de vigilancia: cada persona entra con su usuario y contraseña y ve solo sus propios turnos, horarios y con quién le toca. Es una agenda personal o rol de guardia de solo lectura, pensada para el teléfono, con los turnos de cada persona cifrados con su contraseña.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, calm, for volunteers checking their duty on a phone
-   IDEA the personal duty card a guard keeps in a pocket, cut from the roster book
+   IDEA the personal duty card a guard keeps in a pocket, handed over at a sign-in desk
    PICTURE the volunteer's next shift as a large ticket: date, hour band and partner
    COLOUR roster blue #17365D band, white pages, green/amber/red status, sky blue actions
    TYPE Figtree 800 titles and figures, Figtree text
-   LAYOUT phone: band, search, ticket, list, day view; laptop: search+ticket left, day view right */
+   LAYOUT phone: band, sign-in card, then ticket and list; laptop: one centred column of 560px */
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d131d);--card:light-dark(#fff,#162031);--ink:light-dark(#14202e,#e8edf4);--mut:light-dark(#5d6b7c,#9aa8b9);--line:light-dark(#dde3ea,#26334a);--band:#17365D;--act:light-dark(#1f66b0,#6fb0f0);--ok:light-dark(#1d7a3e,#5fd08a);--okb:light-dark(#d8f2e0,#173826);--wa:light-dark(#9a6200,#f2c062);--wab:light-dark(#fff0c7,#3a2e10);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fde0de,#43201e);--al:light-dark(#6a3d9a,#c7a6f0);--alb:light-dark(#ece2f7,#2e2245)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -20,52 +20,57 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
-.top{background:var(--band);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,4vw) 18px}
-.top h1{font-size:clamp(26px,6vw,38px)}
-.top p{margin:4px 0 0;color:#c9d8ea;font-size:14px}
-.wrap{max-width:1100px;margin:0 auto;padding:16px max(16px,3vw) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.card h2{font-size:22px;margin-bottom:8px}
-.srch{width:100%;min-height:50px;border:2px solid var(--act);border-radius:12px;background:var(--card);padding:0 14px;font-size:17px}
-.srch:focus{outline:3px solid color-mix(in srgb,var(--act) 35%,transparent)}
-.sug{display:flex;flex-direction:column;margin-top:6px}
-.sug button{min-height:46px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:8px 4px;cursor:pointer}
-.sug button small{color:var(--mut);margin-left:6px}
-.ticket{margin-top:14px;border-radius:16px;background:var(--band);color:#fff;padding:18px;position:relative;overflow:hidden}
-.ticket::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07)}
+.top{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,4vw) 64px}
+.top>div{max-width:560px;margin:0 auto}
+.top h1{font-size:clamp(28px,7vw,40px)}
+.top p{margin:6px 0 0;color:#c9d8ea;font-size:14px}
+main{max-width:560px;margin:-46px auto 0;padding:0 16px 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(10,25,50,.08)}
+.card h2{font-size:24px}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 4px}
+.inp{width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:17px}
+.inp:focus{outline:3px solid color-mix(in srgb,var(--act) 40%,transparent);border-color:var(--act)}
+.pw{position:relative}.pw .inp{padding-right:70px}
+.pw button{position:absolute;right:6px;top:6px;height:40px;border:0;background:none;color:var(--act);font-weight:600;cursor:pointer;padding:0 10px}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px;color:var(--ink);min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--act)}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--act);border-color:var(--act);color:#fff;width:100%;margin-top:16px;font-size:17px}
+.btn[disabled]{opacity:.6}
+.btn:focus-visible,.pw button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.err{margin:12px 0 0;border-radius:10px;padding:10px 12px;background:var(--badb);color:var(--bad);font-size:15px}
+.help{margin:16px 0 0;font-size:14px;color:var(--mut)}
+.hi{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hi p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.ticket{margin-top:16px;border-radius:16px;background:var(--band);color:#fff;padding:20px;position:relative;overflow:hidden}
+.ticket::after{content:"";position:absolute;right:-34px;top:-34px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.07)}
 .ticket .l{font-size:14px;color:#c9d8ea}
-.ticket .d{font-size:clamp(26px,7vw,36px);font-weight:800;line-height:1.1;margin:2px 0}
-.ticket .h{font-size:20px;font-weight:600}
+.ticket .d{font-size:clamp(26px,7vw,34px);font-weight:800;line-height:1.1;margin:4px 0}
+.ticket .h{font-size:21px;font-weight:600}
 .ticket .p{margin-top:10px;font-size:15px;color:#dfe8f3}
 .code{width:42px;height:42px;border-radius:12px;background:var(--band);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;flex:none}
-.ticket .code{background:#fff;color:var(--band);position:absolute;right:18px;top:18px}
-.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 2px;border-top:1px solid var(--line)}
-.it:first-child{border-top:0}
+.ticket .code{background:#fff;color:var(--band);position:absolute;right:18px;top:18px;z-index:1}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line)}
 .it b{display:block}
-.it small{color:var(--mut);font-size:13px}
+.it small{color:var(--mut);font-size:14px}
 .it.past{opacity:.5}
 .pill{font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px;white-space:nowrap}
 .s-Cubierto{background:var(--okb);color:var(--ok)}.s-Incompleto{background:var(--wab);color:var(--wa)}.s-Sin{background:var(--badb);color:var(--bad)}.s-Doble,.s-Revisar{background:var(--alb);color:var(--al)}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
-.btn:focus-visible,.ib:focus-visible,.sug button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.daynav div{text-align:center}
-.daynav b{display:block;font-size:18px}
-.daynav span{font-size:14px;color:var(--mut)}
-.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;flex:none;font-size:20px}
-.ib[disabled]{opacity:.35}
-.fest{background:#fde5d4;color:#8a3b07;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.fest{background:#fde5d4;color:#8a3b07;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.acts .btn{flex:1 1 150px}
 .empty{color:var(--mut);font-style:italic}
-.note{border-radius:12px;padding:10px 14px;font-size:14px;background:var(--wab);color:var(--wa)}
-footer{max-width:1100px;margin:0 auto;padding:0 max(16px,3vw) 30px;color:var(--mut);font-size:13px}
+footer{max-width:560px;margin:0 auto;padding:0 16px 32px;color:var(--mut);font-size:13px}
 </style></head><body>
-<header class="top"><h1>Mis turnos de vigilancia</h1><p id="sub">Programa de vigilancia</p></header>
-<main class="wrap">
-<section class="card"><h2>Busque su nombre</h2><input class="srch" id="q" type="search" placeholder="Escriba su nombre o apellido" autocomplete="off" aria-label="Buscar mi nombre"><div class="sug" id="sug"></div><div id="me"></div></section>
-<section class="card"><h2>Turnos por día</h2><div class="daynav"><button class="ib" id="prev" aria-label="Día anterior">‹</button><div id="dl"></div><button class="ib" id="next" aria-label="Día siguiente">›</button></div><div id="day"></div></section>
-</main>
+<header class="top"><div><h1>Mis turnos de vigilancia</h1><p id="sub">Programa de vigilancia</p></div></header>
+<main><section class="card" id="box">
+<form id="lf" autocomplete="on"><h2>Ingresar</h2>
+<label for="u">Usuario</label><input class="inp" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ej. juan.perez" required>
+<label for="k">Contraseña</label><div class="pw"><input class="inp" id="k" name="password" type="password" autocomplete="current-password" autocapitalize="none" required><button type="button" id="sw" aria-label="Mostrar contraseña">Ver</button></div>
+<label class="chk"><input type="checkbox" id="rm" checked> Recordarme en este teléfono</label>
+<button class="btn p" id="go" type="submit">Ver mis turnos</button><div id="er"></div>
+<p class="help">Su usuario y contraseña se los entrega el coordinador de su congregación. Si los olvidó, pídaselos de nuevo.</p></form>
+</section></main>
 <footer id="ft"></footer>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>
@@ -78,36 +83,34 @@ const pd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1
 const ks=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fmtL=s=>{const d=pd(s);return DIAS[(d.getDay()+6)%7]+" "+d.getDate()+" de "+MES[d.getMonth()]};
 const cls=e=>"s-"+String(e).split(" ")[0];
-const rows=D.rows,days=[...new Set(rows.map(r=>r.ds))],today=ks(new Date());
-const names=[...new Set(rows.flatMap(r=>[r.v1,r.v2]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
-const u=pd(D.updated);
+const today=ks(new Date()),up=pd(D.updated),KEY="vig_acceso";
 $("#sub").textContent=D.direccion+" · "+fmtL(D.inicio)+" al "+fmtL(D.termino);
-$("#ft").textContent="Programa actualizado el "+u.getDate()+" de "+MES[u.getMonth()]+" de "+u.getFullYear()+". Si no puede asistir a un turno, avise al coordinador de su congregación.";
-let di=Math.max(0,days.findIndex(d=>d>=today));if(days[di]<today)di=0;
-const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-function sug(){const q=norm($("#q").value.trim());if(!q){$("#sug").innerHTML=names.length?"":`<p class="note">Todavía no hay vigilantes asignados en el programa. Vuelva a revisar más adelante.</p>`;return}
- const m=names.filter(n=>norm(n).includes(q)).slice(0,8);
- $("#sug").innerHTML=m.length?m.map(n=>`<button data-n="${esc(n)}">${esc(n)}<small>${rows.filter(r=>r.v1===n||r.v2===n).length} turnos</small></button>`).join(""):`<p class="empty">No encontramos ese nombre en el programa.</p>`}
-function me(n){
- const mine=rows.filter(r=>r.v1===n||r.v2===n),up=mine.filter(r=>r.ds>=today),nx=up[0];
- try{localStorage.setItem("vig_mi_nombre",n)}catch(e){}
- const partner=r=>(r.v1===n?r.v2:r.v1)||"por asignar";
- const txt=mine.map(r=>fmtL(r.ds)+" · Turno "+r.code+" "+r.h+" · con "+partner(r)).join("\n");
- $("#sug").innerHTML="";$("#q").value=n;
- $("#me").innerHTML=(nx?`<div class="ticket"><div class="code">${esc(nx.code)}</div><div class="l">Su próximo turno</div><div class="d">${esc(fmtL(nx.ds))}</div><div class="h">${esc(nx.h)}</div><div class="p">Con ${esc(partner(nx))} · Turno A del día: ${esc(nx.g)}</div></div>`:`<p class="empty" style="margin-top:12px">No tiene turnos próximos.</p>`)+
- `<h3 style="font-size:18px;margin:18px 0 4px">Todos sus turnos (${mine.length})</h3>${mine.map(r=>`<div class="it ${r.ds<today?"past":""}"><div class="code">${esc(r.code)}</div><div><b>${esc(fmtL(r.ds))}</b><small>${esc(r.h)} · con ${esc(partner(r))}</small></div><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join("")}
- <div class="acts"><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Mis turnos de vigilancia ("+D.direccion+"):\n"+txt)}">Enviarme por WhatsApp</a><button class="btn" id="cp">Copiar</button><button class="btn" id="ot">Buscar otro nombre</button></div>`;
- $("#cp").onclick=()=>{try{navigator.clipboard.writeText(txt).then(()=>{$("#cp").textContent="Copiado"},()=>{})}catch(e){}};
- $("#ot").onclick=()=>{$("#me").innerHTML="";$("#q").value="";try{localStorage.removeItem("vig_mi_nombre")}catch(e){}$("#q").focus();sug()}}
-function day(){const ds=days[di],rs=rows.filter(r=>r.ds===ds),f=rs[0]&&rs[0].f;
- $("#dl").innerHTML=`<b>${esc(fmtL(ds))}</b>${ds===today?"<span>Hoy</span>":""}`;
- $("#prev").disabled=di<=0;$("#next").disabled=di>=days.length-1;
- $("#day").innerHTML=`<p style="margin:0 0 6px;color:var(--mut);font-size:14px">Congregación del Turno A: <b style="color:var(--ink)">${esc(rs[0]?rs[0].g:"")}</b> ${f?`<span class="fest">${esc(f)}</span>`:""}</p>`+rs.map(r=>`<div class="it"><div class="code">${esc(r.code)}</div><div><b>${esc(r.v1||"Por asignar")} y ${esc(r.v2||"Por asignar")}</b><small>${esc(r.h)}</small></div><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join("")}
-$("#q").addEventListener("input",()=>{$("#me").innerHTML="";sug()});
-$("#sug").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b)me(b.dataset.n)});
-$("#prev").onclick=()=>{if(di>0){di--;day()}};$("#next").onclick=()=>{if(di<days.length-1){di++;day()}};
-let saved=null;try{saved=localStorage.getItem("vig_mi_nombre")}catch(e){}
-if(saved&&names.includes(saved))me(saved);else sug();
-day();
+$("#ft").textContent="Programa actualizado el "+up.getDate()+" de "+MES[up.getMonth()]+" de "+up.getFullYear()+". Si no puede asistir a un turno, avise al coordinador de su congregación.";
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
+const clean=s=>String(s).trim().toLowerCase();
+async function open(u,k){
+ const id=hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("vig|"+u)));const e=D.acc[id];if(!e)return null;
+ try{const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(k),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(e.s),iterations:D.it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(e.i)},key,b64(e.d))))}catch(x){return null}}
+const LOGIN=$("#box").innerHTML;
+function bind(){
+ $("#sw").onclick=()=>{const k=$("#k"),t=k.type==="password";k.type=t?"text":"password";$("#sw").textContent=t?"Ocultar":"Ver"};
+ $("#lf").onsubmit=async e=>{e.preventDefault();const u=clean($("#u").value),k=clean($("#k").value),b=$("#go");$("#er").innerHTML="";if(!u||!k)return;
+  if(!window.crypto||!crypto.subtle){$("#er").innerHTML=`<p class="err">Este navegador es muy antiguo para abrir los turnos. Pruebe con Chrome o Safari actualizado.</p>`;return}
+  b.disabled=true;b.textContent="Abriendo…";const v=await open(u,k);b.disabled=false;b.textContent="Ver mis turnos";
+  if(!v){$("#er").innerHTML=`<p class="err">Usuario o contraseña incorrectos. Revise que estén escritos tal como se los enviaron.</p>`;return}
+  try{if($("#rm").checked)localStorage.setItem(KEY,JSON.stringify({u,k}));else localStorage.removeItem(KEY)}catch(x){}
+  show(v)}}
+function show(v){
+ const rs=v.r||[],nx=rs.find(r=>r.ds>=today),txt=rs.map(r=>fmtL(r.ds)+" · Turno "+r.code+" "+r.h+" · con "+(r.p||"por asignar")).join("\n");
+ $("#box").innerHTML=`<div class="hi"><div><h2>Hola, ${esc(v.n)}</h2><p>${esc(v.c||"")}${v.c?" · ":""}${rs.length} ${rs.length===1?"turno":"turnos"} en el período</p></div></div>`+
+ (nx?`<div class="ticket"><div class="code">${esc(nx.code)}</div><div class="l">Su próximo turno</div><div class="d">${esc(fmtL(nx.ds))}</div><div class="h">${esc(nx.h)}</div><div class="p">Con ${esc(nx.p||"compañero por asignar")} · Turno A del día: ${esc(nx.g)}${nx.f?" · "+esc(nx.f):""}</div></div>`:`<p class="empty" style="margin-top:16px">${rs.length?"No tiene turnos próximos.":"Todavía no tiene turnos asignados. Vuelva a revisar más adelante."}</p>`)+
+ (rs.length?`<h3 style="font-size:18px;margin:22px 0 4px">Todos sus turnos</h3>${rs.map(r=>`<div class="it ${r.ds<today?"past":""}"><div class="code">${esc(r.code)}</div><div><b>${esc(fmtL(r.ds))}${r.f?` <span class="fest">${esc(r.f)}</span>`:""}</b><small>${esc(r.h)} · con ${esc(r.p||"por asignar")}</small></div><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join("")}`:"")+
+ `<div class="acts">${rs.length?`<a class="btn" href="https://wa.me/?text=${encodeURIComponent("Mis turnos de vigilancia ("+D.direccion+"):\n"+txt)}">Enviarme por WhatsApp</a>`:""}<button class="btn" id="out">Cerrar sesión</button></div>`;
+ $("#out").onclick=()=>{try{localStorage.removeItem(KEY)}catch(x){}$("#box").innerHTML=LOGIN;bind();window.scrollTo(0,0)};window.scrollTo(0,0)}
+bind();
+(async()=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(x){}if(s&&s.u&&s.k){const v=await open(s.u,s.k);if(v)show(v);else try{localStorage.removeItem(KEY)}catch(x){}}})();
 }
 </script></body></html>
