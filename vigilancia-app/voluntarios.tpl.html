@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis turnos de vigilancia</title>
+<meta name="claude:search" content="Página pública de consulta para voluntarios de vigilancia: cada persona busca su nombre y ve sus turnos, horarios y con quién le toca, o revisa los turnos de cualquier día. Es una agenda o rol de guardia de solo lectura, pensada para el teléfono y sin necesidad de iniciar sesión.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm, for volunteers checking their duty on a phone
+   IDEA the personal duty card a guard keeps in a pocket, cut from the roster book
+   PICTURE the volunteer's next shift as a large ticket: date, hour band and partner
+   COLOUR roster blue #17365D band, white pages, green/amber/red status, sky blue actions
+   TYPE Figtree 800 titles and figures, Figtree text
+   LAYOUT phone: band, search, ticket, list, day view; laptop: search+ticket left, day view right */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d131d);--card:light-dark(#fff,#162031);--ink:light-dark(#14202e,#e8edf4);--mut:light-dark(#5d6b7c,#9aa8b9);--line:light-dark(#dde3ea,#26334a);--band:#17365D;--act:light-dark(#1f66b0,#6fb0f0);--ok:light-dark(#1d7a3e,#5fd08a);--okb:light-dark(#d8f2e0,#173826);--wa:light-dark(#9a6200,#f2c062);--wab:light-dark(#fff0c7,#3a2e10);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fde0de,#43201e);--al:light-dark(#6a3d9a,#c7a6f0);--alb:light-dark(#ece2f7,#2e2245)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+.top{background:var(--band);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,4vw) 18px}
+.top h1{font-size:clamp(26px,6vw,38px)}
+.top p{margin:4px 0 0;color:#c9d8ea;font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(16px,3vw) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:22px;margin-bottom:8px}
+.srch{width:100%;min-height:50px;border:2px solid var(--act);border-radius:12px;background:var(--card);padding:0 14px;font-size:17px}
+.srch:focus{outline:3px solid color-mix(in srgb,var(--act) 35%,transparent)}
+.sug{display:flex;flex-direction:column;margin-top:6px}
+.sug button{min-height:46px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:8px 4px;cursor:pointer}
+.sug button small{color:var(--mut);margin-left:6px}
+.ticket{margin-top:14px;border-radius:16px;background:var(--band);color:#fff;padding:18px;position:relative;overflow:hidden}
+.ticket::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07)}
+.ticket .l{font-size:14px;color:#c9d8ea}
+.ticket .d{font-size:clamp(26px,7vw,36px);font-weight:800;line-height:1.1;margin:2px 0}
+.ticket .h{font-size:20px;font-weight:600}
+.ticket .p{margin-top:10px;font-size:15px;color:#dfe8f3}
+.code{width:42px;height:42px;border-radius:12px;background:var(--band);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;flex:none}
+.ticket .code{background:#fff;color:var(--band);position:absolute;right:18px;top:18px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 2px;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it b{display:block}
+.it small{color:var(--mut);font-size:13px}
+.it.past{opacity:.5}
+.pill{font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.s-Cubierto{background:var(--okb);color:var(--ok)}.s-Incompleto{background:var(--wab);color:var(--wa)}.s-Sin{background:var(--badb);color:var(--bad)}.s-Doble,.s-Revisar{background:var(--alb);color:var(--al)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:focus-visible,.ib:focus-visible,.sug button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.daynav div{text-align:center}
+.daynav b{display:block;font-size:18px}
+.daynav span{font-size:14px;color:var(--mut)}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;flex:none;font-size:20px}
+.ib[disabled]{opacity:.35}
+.fest{background:#fde5d4;color:#8a3b07;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.empty{color:var(--mut);font-style:italic}
+.note{border-radius:12px;padding:10px 14px;font-size:14px;background:var(--wab);color:var(--wa)}
+footer{max-width:1100px;margin:0 auto;padding:0 max(16px,3vw) 30px;color:var(--mut);font-size:13px}
+</style></head><body>
+<header class="top"><h1>Mis turnos de vigilancia</h1><p id="sub">Programa de vigilancia</p></header>
+<main class="wrap">
+<section class="card"><h2>Busque su nombre</h2><input class="srch" id="q" type="search" placeholder="Escriba su nombre o apellido" autocomplete="off" aria-label="Buscar mi nombre"><div class="sug" id="sug"></div><div id="me"></div></section>
+<section class="card"><h2>Turnos por día</h2><div class="daynav"><button class="ib" id="prev" aria-label="Día anterior">‹</button><div id="dl"></div><button class="ib" id="next" aria-label="Día siguiente">›</button></div><div id="day"></div></section>
+</main>
+<footer id="ft"></footer>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById("data").textContent);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const pd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
+const ks=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmtL=s=>{const d=pd(s);return DIAS[(d.getDay()+6)%7]+" "+d.getDate()+" de "+MES[d.getMonth()]};
+const cls=e=>"s-"+String(e).split(" ")[0];
+const rows=D.rows,days=[...new Set(rows.map(r=>r.ds))],today=ks(new Date());
+const names=[...new Set(rows.flatMap(r=>[r.v1,r.v2]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+const u=pd(D.updated);
+$("#sub").textContent=D.direccion+" · "+fmtL(D.inicio)+" al "+fmtL(D.termino);
+$("#ft").textContent="Programa actualizado el "+u.getDate()+" de "+MES[u.getMonth()]+" de "+u.getFullYear()+". Si no puede asistir a un turno, avise al coordinador de su congregación.";
+let di=Math.max(0,days.findIndex(d=>d>=today));if(days[di]<today)di=0;
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function sug(){const q=norm($("#q").value.trim());if(!q){$("#sug").innerHTML=names.length?"":`<p class="note">Todavía no hay vigilantes asignados en el programa. Vuelva a revisar más adelante.</p>`;return}
+ const m=names.filter(n=>norm(n).includes(q)).slice(0,8);
+ $("#sug").innerHTML=m.length?m.map(n=>`<button data-n="${esc(n)}">${esc(n)}<small>${rows.filter(r=>r.v1===n||r.v2===n).length} turnos</small></button>`).join(""):`<p class="empty">No encontramos ese nombre en el programa.</p>`}
+function me(n){
+ const mine=rows.filter(r=>r.v1===n||r.v2===n),up=mine.filter(r=>r.ds>=today),nx=up[0];
+ try{localStorage.setItem("vig_mi_nombre",n)}catch(e){}
+ const partner=r=>(r.v1===n?r.v2:r.v1)||"por asignar";
+ const txt=mine.map(r=>fmtL(r.ds)+" · Turno "+r.code+" "+r.h+" · con "+partner(r)).join("\n");
+ $("#sug").innerHTML="";$("#q").value=n;
+ $("#me").innerHTML=(nx?`<div class="ticket"><div class="code">${esc(nx.code)}</div><div class="l">Su próximo turno</div><div class="d">${esc(fmtL(nx.ds))}</div><div class="h">${esc(nx.h)}</div><div class="p">Con ${esc(partner(nx))} · Turno A del día: ${esc(nx.g)}</div></div>`:`<p class="empty" style="margin-top:12px">No tiene turnos próximos.</p>`)+
+ `<h3 style="font-size:18px;margin:18px 0 4px">Todos sus turnos (${mine.length})</h3>${mine.map(r=>`<div class="it ${r.ds<today?"past":""}"><div class="code">${esc(r.code)}</div><div><b>${esc(fmtL(r.ds))}</b><small>${esc(r.h)} · con ${esc(partner(r))}</small></div><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join("")}
+ <div class="acts"><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Mis turnos de vigilancia ("+D.direccion+"):\n"+txt)}">Enviarme por WhatsApp</a><button class="btn" id="cp">Copiar</button><button class="btn" id="ot">Buscar otro nombre</button></div>`;
+ $("#cp").onclick=()=>{try{navigator.clipboard.writeText(txt).then(()=>{$("#cp").textContent="Copiado"},()=>{})}catch(e){}};
+ $("#ot").onclick=()=>{$("#me").innerHTML="";$("#q").value="";try{localStorage.removeItem("vig_mi_nombre")}catch(e){}$("#q").focus();sug()}}
+function day(){const ds=days[di],rs=rows.filter(r=>r.ds===ds),f=rs[0]&&rs[0].f;
+ $("#dl").innerHTML=`<b>${esc(fmtL(ds))}</b>${ds===today?"<span>Hoy</span>":""}`;
+ $("#prev").disabled=di<=0;$("#next").disabled=di>=days.length-1;
+ $("#day").innerHTML=`<p style="margin:0 0 6px;color:var(--mut);font-size:14px">Congregación del Turno A: <b style="color:var(--ink)">${esc(rs[0]?rs[0].g:"")}</b> ${f?`<span class="fest">${esc(f)}</span>`:""}</p>`+rs.map(r=>`<div class="it"><div class="code">${esc(r.code)}</div><div><b>${esc(r.v1||"Por asignar")} y ${esc(r.v2||"Por asignar")}</b><small>${esc(r.h)}</small></div><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join("")}
+$("#q").addEventListener("input",()=>{$("#me").innerHTML="";sug()});
+$("#sug").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b)me(b.dataset.n)});
+$("#prev").onclick=()=>{if(di>0){di--;day()}};$("#next").onclick=()=>{if(di<days.length-1){di++;day()}};
+let saved=null;try{saved=localStorage.getItem("vig_mi_nombre")}catch(e){}
+if(saved&&names.includes(saved))me(saved);else sug();
+day();
+}
+</script></body></html>

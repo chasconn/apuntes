@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vigilancia Salón del Reino</title>
-<meta name="claude:search" content="App móvil para organizar turnos de vigilancia de un salón: programa por día con turnos A, ES, B, C y D, asignación automática rotativa de vigilantes, registro de voluntarios y congregaciones, y un reloj de 24 horas que muestra la cobertura de cada día. Funciona como un rol de guardia o planificador de turnos compartido, con enlaces para enviar los turnos por WhatsApp.">
+<meta name="claude:search" content="App móvil para organizar turnos de vigilancia de un salón: programa por día con turnos A, ES, B, C y D, asignación automática rotativa de vigilantes, registro e importación desde Excel de voluntarios y congregaciones, y un reloj de 24 horas que muestra la cobertura de cada día. Funciona como un rol de guardia o planificador de turnos compartido, con enlaces para enviar los turnos por WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -240,7 +240,7 @@ function vVols(){
  const q=S.vq.trim().toLowerCase(),cnt={},nx={},t=ks(new Date());
  R.rows.forEach(r=>[r.v1,r.v2].forEach(n=>{if(!n)return;cnt[n]=(cnt[n]||0)+1;if(r.ds>=t&&(!nx[n]||r.ds<nx[n]))nx[n]=r.ds}));
  const l=volList().filter(v=>(!q||v.n.toLowerCase().includes(q))&&(!S.vc||v.c===S.vc));
- return`<div class="sec" style="margin-top:4px"><h2>Voluntarios <span class="hr">(${volList().length})</span></h2><button class="btn p" data-newvol ${S.canW?"":"disabled"}>+ Agregar voluntario</button></div>
+ return`<div class="sec" style="margin-top:4px"><h2>Voluntarios <span class="hr">(${volList().length})</span></h2><span class="acts" style="margin:0"><button class="btn" data-import ${S.canW?"":"disabled"}>Importar Excel</button><button class="btn p" data-newvol ${S.canW?"":"disabled"}>+ Agregar voluntario</button></span></div>
  <div class="grid2" style="gap:8px;margin-bottom:12px"><input class="srch" id="vq" type="search" placeholder="Buscar voluntario" value="${esc(S.vq)}" aria-label="Buscar voluntario"><select class="srch" id="vc" aria-label="Filtrar por congregación"><option value="">Todas las congregaciones</option>${congList().map(g=>`<option ${S.vc===g.n?"selected":""}>${esc(g.n)}</option>`).join("")}</select></div>
  <div class="card list">${l.length?l.map(v=>`<div class="row" tabindex="0" role="button" data-vol="${esc(v.id)}"><div><h4>${esc(v.n)}${v.a===false?' <span class="pill s-Sin">Inactivo</span>':""}</h4><p>${esc(v.c||"Sin congregación")} · ${v.s==="H"?"Hermano":v.s==="M"?"Hermana":"—"}${v.t?" · "+esc(v.t):""}</p><div class="av">${CODES.map(k=>`<span class="${v.d&&v.d[k]?"y":""}">${k}</span>`).join("")}</div></div><div class="big">${cnt[v.n]||0}<small>turnos${nx[v.n]?"<br>próx. "+esc(fmt(nx[v.n])):""}</small></div></div>`).join(""):`<p class="empty" style="padding:8px">${volList().length?"Nadie coincide con la búsqueda.":"Aún no hay voluntarios. Toque «Agregar voluntario» para registrar al primero: el programa empezará a asignarlo solo."}</p>`}</div>`}
 function vCongs(){
@@ -258,7 +258,7 @@ function vAjustes(){
  <div class="card"><h3 style="font-size:18px">Rotación del Turno A</h3><p class="hr" style="white-space:normal">Una congregación por día, en este orden, repitiéndose desde la fecha de inicio.</p>${(c.rot||[]).map((g,i)=>`<div class="mini" style="grid-template-columns:28px minmax(0,1fr) auto auto auto"><b>${i+1}</b><span>${esc(g)}${(c.rot||[]).filter(x=>x===g).length>1?' <span class="pill s-Incompleto">repetida</span>':""}</span><button class="ib" data-rot="up" data-i="${i}" aria-label="Subir" ${dis}>↑</button><button class="ib" data-rot="dn" data-i="${i}" aria-label="Bajar" ${dis}>↓</button><button class="ib" data-rot="del" data-i="${i}" aria-label="Quitar" ${dis}>✕</button></div>`).join("")}<div class="mini" style="grid-template-columns:minmax(0,1fr) auto"><select class="inp" id="nrot" aria-label="Congregación a agregar" ${dis}>${congList().map(g=>`<option>${esc(g.n)}</option>`).join("")}</select><button class="btn" data-addrot ${dis}>Agregar</button></div></div>
  <div class="card"><h3 style="font-size:18px">Comité de vigilancia</h3>${(S.com||DEF_COM).map((p,i)=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><span class="hr">${esc(p.r)}</span><div class="grid2" style="gap:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><input class="inp" data-com="${i}" data-k="n" value="${esc(p.n)}" aria-label="Nombre" ${ro}><input class="inp" data-com="${i}" data-k="t" value="${esc(p.t)}" aria-label="Celular" ${ro}></div></div>`).join("")}<div class="acts"><button class="btn p" data-savecom ${dis}>Guardar comité</button></div></div></div>
  <div class="acts"><button class="btn p" data-savecfg ${dis||(S.mode==="db"&&!S.cfgOk?"disabled":"")}>Guardar período y horarios</button></div>
- <div class="note i" style="margin-top:18px"><b>Cómo se asigna:</b> el Turno A rota entre los hermanos disponibles de la congregación del día; los turnos ES, B, C y D rotan entre los voluntarios disponibles para cada turno, evitando que la misma persona tenga dos turnos el mismo día. Un cambio manual siempre tiene prioridad.</div>`}
+ <div class="note i" style="margin-top:18px"><b>Página para voluntarios sin cuenta de Claude:</b> <a href="https://claude.ai/artifact/YYWBMcbcwwR9jLTeDd79Xn">Mis turnos de vigilancia</a> (claude.ai/artifact/YYWBMcbcwwR9jLTeDd79Xn). Cada voluntario busca su nombre y ve sus turnos. No se actualiza sola: después de cambios, pida a Claude «actualiza la página de voluntarios».</div><div class="note i" style="margin-top:10px"><b>Cómo se asigna:</b> el Turno A rota entre los hermanos disponibles de la congregación del día; los turnos ES, B, C y D rotan entre los voluntarios disponibles para cada turno, evitando que la misma persona tenga dos turnos el mismo día. Un cambio manual siempre tiene prioridad.</div>`}
 function render(){
  if(!R)return;tabs();const c=cfg();$("#sub").textContent=c.direccion+" · "+fmt(c.inicio)+" "+pd(c.inicio).getFullYear()+" al "+fmt(c.termino)+" "+pd(c.termino).getFullYear();
  const f={inicio:vInicio,programa:vPrograma,voluntarios:vVols,congregaciones:vCongs,ajustes:vAjustes}[S.view]||vInicio;
@@ -300,6 +300,33 @@ function congSheet(id){
  const hs=volList().filter(v=>v.c===g.n&&v.s==="H"&&v.d&&v.d.A&&v.a!==false);
  sheet(`<h3>${esc(g.n)}</h3><p class="hr">${dA.length} días de Turno A · ${hs.length} hermanos disponibles</p><form id="cf"><label class="f" for="cco">Coordinador</label><input class="inp" id="cco" value="${esc(g.coord||"")}" ${ro}><label class="f" for="cte">Teléfono</label><input class="inp" id="cte" type="tel" value="${esc(g.tel||"")}" ${ro}><label class="f" for="cma">Correo electrónico</label><input class="inp" id="cma" type="email" value="${esc(g.mail||"")}" ${ro}><div class="acts"><button class="btn p" type="submit" ${dis}>Guardar contacto</button></div></form>
  <h3 style="font-size:18px;margin-top:20px">Días de Turno A</h3><div class="acts" style="margin-top:6px"><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Turno A (00:00 a 08:00) · "+g.n+"\n"+cfg().direccion+"\n"+txt)}">Enviar por WhatsApp</a><button class="btn" data-copytxt="${esc(txt)}">Copiar</button></div>${dA.map(r=>`<div class="mini" data-shift="${esc(r.ds+"_A")}" style="cursor:pointer"><span class="code" style="width:34px;height:34px;font-size:13px">A</span><span>${esc(fmtL(r.ds))}<br><span class="hr">${esc(r.v1||"Por asignar")} y ${esc(r.v2||"Por asignar")}</span></span><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join("")}`,{t:"cong",id})}
+const XURL="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+function loadX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src=XURL;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+const nrm=v=>String(v??"").split("\n")[0].trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const yes=v=>/^(si|s|x|1|true|verdadero)$/.test(nrm(v));
+let IMP=null;
+function impSheet(){IMP=null;sheet(`<h3>Importar voluntarios desde Excel</h3><p class="hr" style="white-space:normal">Use el archivo del programa (hoja «Voluntarios») u otra planilla con columnas <b>Nombre</b>, <b>Congregación</b>, <b>Sexo</b>, <b>Teléfono</b>, <b>Activo</b> y <b>Turno A, ES, B, C, D</b> con Sí/No. Si un nombre ya existe, se actualizan sus datos; no se borra a nadie.</p><label class="btn p" style="margin-top:12px;cursor:pointer">Elegir archivo<input type="file" id="xf" accept=".xlsx,.xls,.xlsm,.csv" style="display:none"></label><div id="ximp" style="margin-top:14px"></div>`,{t:"imp"})}
+async function impRead(file){
+ const out=$("#ximp");out.innerHTML=`<p class="hr">Leyendo archivo…</p>`;
+ try{await loadX()}catch(e){out.innerHTML=`<div class="note w">No se pudo cargar el lector de Excel. Revise su conexión e intente de nuevo.</div>`;return}
+ let rows=[];try{const wb=XLSX.read(await file.arrayBuffer());const names=wb.SheetNames;const sn=names.find(n=>nrm(n)==="voluntarios")||names.find(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:""}).slice(0,15).some(r=>r.some(c=>nrm(c).startsWith("nombre"))))||names[0];rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:""})}catch(e){out.innerHTML=`<div class="note w">No se pudo leer el archivo. ¿Es un Excel (.xlsx) o CSV?</div>`;return}
+ const hi=rows.findIndex(r=>r.some(c=>nrm(c).startsWith("nombre")));
+ if(hi<0){out.innerHTML=`<div class="note w">No encontré una columna «Nombre». Revise que la planilla tenga encabezados.</div>`;return}
+ const H=rows[hi].map(nrm),col=f=>H.findIndex(f),ix={n:col(h=>h.startsWith("nombre")),c:col(h=>h.startsWith("congreg")),s:col(h=>h.startsWith("sexo")),t:col(h=>h.startsWith("telef")||h.startsWith("cel")),a:col(h=>h.startsWith("activo"))};
+ const dc={};CODES.forEach(k=>{dc[k]=col(h=>new RegExp("^(turno\\s*)?"+k.toLowerCase()+"\\b").test(h))});
+ const cg={};congList().forEach(g=>cg[nrm(g.n)]=g.n);const ex={};volList().forEach(v=>ex[v.n.toLowerCase()]=v);
+ const L=[],warn=[],seen=new Set();
+ rows.slice(hi+1).forEach(r=>{const n=String(r[ix.n]??"").trim().replace(/\s+/g," ");if(!n||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
+  const cr=ix.c>=0?String(r[ix.c]).trim():"",c=cg[nrm(cr)]||cr;if(cr&&!cg[nrm(cr)])warn.push(n+": congregación «"+cr+"» no está en la lista");
+  const sx=ix.s>=0?nrm(r[ix.s]):"",s=sx.startsWith("h")?"H":sx.startsWith("m")?"M":"";
+  const d={};CODES.forEach(k=>{d[k]=dc[k]>=0&&yes(r[dc[k]])});if(d.A&&s!=="H"){d.A=false;warn.push(n+": Turno A desmarcado (solo hermanos)")}
+  const old=ex[n.toLowerCase()];L.push({id:old?old.id:null,old,v:{n:old?old.n:n,c,s,t:ix.t>=0?String(r[ix.t]).trim():"",a:ix.a>=0&&String(r[ix.a]).trim()?yes(r[ix.a]):true,d}})});
+ if(!L.length){out.innerHTML=`<div class="note w">La planilla no tiene nombres debajo de los encabezados.</div>`;return}
+ IMP=L;const nw=L.filter(x=>!x.id).length;
+ out.innerHTML=`<div class="kpis" style="margin:0 0 10px"><div class="kpi"><b>${nw}</b><span>nuevos</span></div><div class="kpi"><b>${L.length-nw}</b><span>se actualizan</span></div></div>${warn.length?`<div class="note w"><b>Revisar:</b><br>${warn.slice(0,12).map(esc).join("<br>")}${warn.length>12?"<br>… y "+(warn.length-12)+" más":""}</div>`:""}<div class="card list" style="max-height:240px;overflow:auto">${L.slice(0,200).map(x=>`<div class="mini" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.v.n)}<br><span class="hr">${esc(x.v.c||"Sin congregación")} · ${x.v.s||"—"} · ${CODES.filter(k=>x.v.d[k]).join(" ")||"sin turnos"}</span></span><span class="pill ${x.id?"s-Incompleto":"s-Cubierto"}">${x.id?"actualiza":"nuevo"}</span></div>`).join("")}</div><div class="acts"><button class="btn p" data-doimp ${S.mode==="db"&&!S.volOk?"disabled":""}>Importar ${L.length} voluntarios</button></div><p class="hr" id="xprog"></p>`}
+async function impRun(btn){if(!IMP)return;btn.disabled=true;const L=IMP,base=Date.now();IMP=null;
+ for(let i=0;i<L.length;i++){const x=L[i],id=x.id||("v"+(base+i).toString(36)+Math.random().toString(36).slice(2,6));await write("vols/"+id,{...x.v,o:(x.old&&x.old.o)||base+i});const p=$("#xprog");if(p)p.textContent="Guardando "+(i+1)+" de "+L.length+"…";if(!S.canW)break}
+ closeSheet();toast("Listo: "+L.length+" voluntarios importados. El programa ya los está asignando.")}
 function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast("Copiado. Péguelo en su mensaje."),()=>toast("No se pudo copiar en este dispositivo."))}catch(e){toast("No se pudo copiar en este dispositivo.")}}
 /* ---------- acciones ---------- */
 function cfgCopy(){return JSON.parse(JSON.stringify(cfg()))}
@@ -316,8 +343,10 @@ document.addEventListener("click",e=>{
  if(ds.fil){S.fil=ds.fil;render();return}
  if(ds.copy==="mes"){copy(monthText(R.days.filter(d=>d.ds.startsWith(S.mes))));return}
  if(ds.copytxt!==undefined){copy(ds.copytxt);return}
- if(!S.canW&&t.matches("button[data-saveshift],button[data-autoshift],button[data-newvol],button[data-delvol]"))return;
+ if(!S.canW&&t.matches("button[data-saveshift],button[data-autoshift],button[data-newvol],button[data-delvol],button[data-import],button[data-doimp]"))return;
  if(ds.newvol!==undefined){volSheet(null);return}
+ if(ds.import!==undefined){impSheet();return}
+ if(ds.doimp!==undefined){impRun(t);return}
  if(ds.saveshift){const m1=$("#m1").value,m2=$("#m2").value,n=$("#nt").value.trim();write("ovr/"+ds.saveshift,m1||m2||n?{m1,m2,nota:n}:null);closeSheet();return}
  if(ds.autoshift){write("ovr/"+ds.autoshift,null);closeSheet();return}
  if(ds.delvol){if(t.dataset.sure){write("vols/"+ds.delvol,null);closeSheet()}else{t.dataset.sure="1";t.textContent="Toque otra vez para eliminar"}return}
@@ -332,7 +361,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open!==undefined&&$("#sh").className)closeSheet();if((e.key==="Enter"||e.key===" ")&&e.target.matches("[role=button]")){e.preventDefault();e.target.click()}});
 document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;render()}if(e.target.id==="vq"){S.vq=e.target.value;render()}});
-document.addEventListener("change",e=>{if(e.target.id==="vc"){S.vc=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="vc"){S.vc=e.target.value;render()}if(e.target.id==="xf"&&e.target.files[0])impRead(e.target.files[0])});
 document.addEventListener("submit",async e=>{e.preventDefault();if(!S.canW)return;const sh=$("#sheet");
  if(e.target.id==="vf"){const n=$("#vn").value.trim();if(!n){toast("Escriba el nombre.");return}const id=sh.dataset.vid||("v"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(volList().some(v=>v.n.toLowerCase()===n.toLowerCase()&&v.id!==id)){toast("Ya existe un voluntario con ese nombre.");return}
