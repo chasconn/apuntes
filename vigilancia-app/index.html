@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vigilancia Salón del Reino</title>
+<meta name="claude:search" content="App móvil para organizar turnos de vigilancia de un salón: programa por día con turnos A, ES, B, C y D, asignación automática rotativa de vigilantes, registro de voluntarios y congregaciones, y un reloj de 24 horas que muestra la cobertura de cada día. Funciona como un rol de guardia o planificador de turnos compartido, con enlaces para enviar los turnos por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a volunteer team, calm and clear
+   IDEA the guard's duty roster: a 24-hour clock of the day's watches plus the roster book
+   PICTURE a 24h dial with each shift as an arc coloured by coverage, the day's congregation in its centre
+   COLOUR deep roster blue #17365D band, white pages, status green/amber/red/violet, sky blue #2E75B6 actions
+   TYPE Figtree 800 for titles and figures, Figtree for text
+   LAYOUT phone: band, dial, day list, bottom tabs; laptop: dial left, day list right, tabs on top */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d131d);--card:light-dark(#fff,#162031);--ink:light-dark(#14202e,#e8edf4);--mut:light-dark(#5d6b7c,#9aa8b9);--line:light-dark(#dde3ea,#26334a);--band:#17365D;--act:light-dark(#1f66b0,#6fb0f0);--ok:light-dark(#1d7a3e,#5fd08a);--okb:light-dark(#d8f2e0,#173826);--wa:light-dark(#9a6200,#f2c062);--wab:light-dark(#fff0c7,#3a2e10);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fde0de,#43201e);--al:light-dark(#6a3d9a,#c7a6f0);--alb:light-dark(#ece2f7,#2e2245);--in:light-dark(#fff6d6,#2c2a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+.top{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,4vw) 16px}
+.top h1{font-size:clamp(24px,5vw,34px)}
+.top p{margin:4px 0 0;color:#c9d8ea;font-size:14px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#c9d8ea;margin-top:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#7fd49c}
+.sync.warn i{background:#f2c062}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,3vw)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;font-size:12px;color:var(--mut);text-decoration:none;min-height:56px;justify-content:center}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--act);font-weight:600}
+@media(min-width:900px){body{padding-bottom:0}nav.tabs{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,max-content);justify-content:center;gap:8px}nav.tabs a{flex-direction:row;gap:8px;font-size:15px;padding:0 18px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.hero{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.dial{position:relative}
+.dial svg{width:100%;height:auto;display:block;max-width:380px;margin:0 auto}
+.dial svg text{font-family:Figtree,sans-serif}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.daynav b{font-size:18px;text-align:center}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib:focus-visible,.btn:focus-visible,a:focus-visible,.row:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(24px,6vw,32px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.sec h2{font-size:22px}
+.shift{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}
+.shift:first-child{border-top:0}
+.code{width:42px;height:42px;border-radius:12px;background:var(--band);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.who{font-weight:600;overflow-wrap:anywhere}
+.who small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.hr{font-size:13px;color:var(--mut);white-space:nowrap}
+.pill{font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.s-Cubierto{background:var(--okb);color:var(--ok)}.s-Incompleto{background:var(--wab);color:var(--wa)}.s-Sin.cubrir,.s-Sin{background:var(--badb);color:var(--bad)}.s-Doble,.s-Revisar{background:var(--alb);color:var(--al)}
+.empty{color:var(--mut);font-style:italic}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;white-space:nowrap}
+.chip.on{background:var(--band);border-color:var(--band);color:#fff;font-weight:600}
+.day{margin-bottom:12px}
+.dayh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.dayh h3{font-size:18px}
+.dayh span{font-size:14px;color:var(--mut)}
+.fest{background:#fde5d4;color:#8a3b07;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.srch{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.p{background:var(--act);border-color:var(--act);color:#fff}
+.btn.d{color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.list .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;align-items:center}
+.list .row:first-child{border-top:0}
+.row h4{margin:0;font-size:16px}
+.row p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.av{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.av span{font-size:12px;border-radius:6px;padding:1px 6px;border:1px solid var(--line);color:var(--mut)}
+.av span.y{background:var(--okb);color:var(--ok);border-color:transparent;font-weight:700}
+.big{font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.big small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.note{border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+.note.w{background:var(--wab);color:var(--wa)}.note.i{background:color-mix(in srgb,var(--act) 12%,transparent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+label.f{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.inp{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--in);padding:0 12px;font-size:16px}
+textarea.inp{padding:10px 12px;min-height:70px}
+.tog{display:flex;gap:8px;flex-wrap:wrap}
+.tog button{min-height:44px;min-width:54px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.tog button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.shade{position:fixed;inset:0;background:rgba(5,12,24,.5);z-index:40;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:18px 18px 0 0;max-height:88vh;overflow:auto;padding:18px max(16px,4vw) calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .22s ease;max-width:680px;margin:0 auto}
+.open .shade{display:block}.open .sheet{transform:none}
+.sheet h3{font-size:22px;margin-bottom:2px}
+.sheet .x{float:right}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.alerts .mini{grid-template-columns:minmax(0,1fr) auto}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style></head><body>
+<header class="top"><h1>Vigilancia Salón del Reino</h1><p id="sub">Mejoramiento Salón del Reino · Programa de vigilancia</p><div class="sync warn" id="sync"><i></i><span>Conectando…</span></div></header>
+<nav class="tabs" id="tabs"></nav>
+<main class="wrap" id="app"><p class="empty">Cargando programa…</p></main>
+<div id="sh"><div class="shade" id="shade"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const DEF_CONGS=["Cerro Moreno","Gran Vía","Los Ríos","El Roble","Amanecer del Norte","Cumbres del Norte","Playa Paraíso","La Portada","Central","Miramar","Sur","Alto del Salar","Las Villas","Bellavista","Trocadero","Desierto Florido","El Alto","Las Subidas","Montegrande","Valdivieso"];
+const DEF_CFG={proyecto:"Mejoramiento Salón del Reino",direccion:"Mateo de Toro y Zambrano N° 760",inicio:"2027-01-04",termino:"2027-04-30",auto:true,
+ fest:[{f:"2027-01-01",n:"Año Nuevo"},{f:"2027-03-26",n:"Viernes Santo"},{f:"2027-03-27",n:"Sábado Santo"},{f:"2027-05-01",n:"Día del Trabajo"}],
+ rot:["Cerro Moreno","Gran Vía","Los Ríos","El Roble","Amanecer del Norte","Cumbres del Norte","Playa Paraíso","La Portada","Central","Miramar","Sur","Alto del Salar","Las Villas","Bellavista","La Portada","Trocadero","Desierto Florido","El Alto","Las Subidas","Montegrande","Valdivieso"],
+ lv:[{c:"A",h:"00:00 a 08:00",o:"Solo hermanos varones de la congregación asignada"},{c:"B",h:"12:00 a 13:00",o:"Voluntarios de cualquier congregación"},{c:"C",h:"17:00 a 21:00",o:"Voluntarios de cualquier congregación"},{c:"D",h:"21:00 a 00:00",o:"Voluntarios de cualquier congregación"}],
+ sdf:[{c:"A",h:"00:00 a 08:00",o:"Solo hermanos varones de la congregación asignada"},{c:"ES",h:"08:00 a 13:00",o:"Voluntarios de cualquier congregación"},{c:"B",h:"13:00 a 17:00",o:"Voluntarios de cualquier congregación"},{c:"C",h:"17:00 a 21:00",o:"Voluntarios de cualquier congregación"},{c:"D",h:"21:00 a 00:00",o:"Voluntarios de cualquier congregación"}]};
+const DEF_COM=[{r:"Superintendente de Vigilancia",n:"Rubén Olivares",t:"+56 9 9871 6544"},{r:"Auxiliar de Vigilancia",n:"Jaime Escudero",t:"+56 9 6243 2254"},{r:"Responsable Seguridad Grupo D de Construcción",n:"Felipe Álvarez",t:"+56 9 8669 5422"},{r:"Auxiliar Seguridad Grupo D de Construcción",n:"Fernando",t:"+56 9 8579 0644"}];
+const CODES=["A","ES","B","C","D"];
+const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
+const ks=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dow=d=>(d.getDay()+6)%7;
+const fmt=s=>{const d=pd(s);return d.getDate()+" "+MES[d.getMonth()].slice(0,3)};
+const fmtL=s=>{const d=pd(s);return DIAS[dow(d)]+" "+d.getDate()+" de "+MES[d.getMonth()]};
+const S={cfg:null,cfgOk:false,vols:{},volOk:false,congs:{},congOk:false,ovr:{},com:null,mode:"wait",canW:true,view:"inicio",ref:null,mes:null,fil:"todos",q:"",vq:"",vc:""};
+let db=null,R=null;
+const cfg=()=>S.cfg||DEF_CFG;
+/* ---------- datos ---------- */
+const LKEY="vigilancia_local_v1";
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LKEY)||"{}");S.cfg=o.cfg||null;S.vols=o.vols||{};S.congs=o.congs||{};S.ovr=o.ovr||{};S.com=o.com||null}catch(e){}S.cfgOk=S.volOk=S.congOk=true}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({cfg:S.cfg,vols:S.vols,congs:S.congs,ovr:S.ovr,com:S.com}))}catch(e){}}
+const qs={};
+function write(path,data){
+ const [col,id]=path.split("/");
+ const tgt={vols:S.vols,congs:S.congs,ovr:S.ovr}[col];
+ if(S.mode!=="db"){if(col==="config"){if(id==="main")S.cfg=data;else S.com=data?data.list:null}else if(data)tgt[id]=data;else delete tgt[id];saveLocal();refresh();return Promise.resolve()}
+ const run=()=>(data?db.doc(path).set(data):db.doc(path).delete()).catch(e=>{if(e&&e.code==="invalid_argument"){S.canW=false;toast("No tiene permiso para guardar cambios.")}else toast("No se pudo guardar. Revise su conexión.");});
+ qs[path]=(qs[path]||Promise.resolve()).then(run);return qs[path];
+}
+function toast(t){const n=document.createElement("div");n.className="note w";n.textContent=t;n.style.cssText="position:fixed;left:16px;right:16px;bottom:90px;z-index:60;max-width:520px;margin:auto";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
+function setSync(ok,t){const s=$("#sync");s.className="sync"+(ok?"":" warn");s.lastElementChild.textContent=t}
+async function connect(){
+ if(!window.claude||!window.claude.use){goLocal();return}
+ const t=setTimeout(()=>{if(S.mode==="wait")setSync(false,"Sin respuesta del servidor todavía…")},10000);
+ try{db=await window.claude.use("db")}catch(e){db=null}
+ if(!db){clearTimeout(t);goLocal();return}
+ S.mode="db";
+ try{const u=await window.claude.use("user");if(u&&u.can){const w=await u.can("data.write");if(w===false)S.canW=false}}catch(e){}
+ const fresh=()=>{if(S.cfgOk&&S.volOk&&S.congOk){clearTimeout(t);setSync(true,S.canW?"Datos compartidos al día":"Solo lectura · datos al día")}};
+ const err=()=>{clearTimeout(t);setSync(false,"Sin conexión con los datos compartidos")};
+ db.doc("config/main").onSnapshot(s=>{S.cfg=s.exists?s.data():null;if(!s.metadata.fromCache)S.cfgOk=true;fresh();refresh()},err);
+ db.doc("config/comite").onSnapshot(s=>{S.com=s.exists?(s.data().list||null):null;refresh()},err);
+ const col=(n,k,ok)=>db.collection(n).onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S[k]=o;if(!q.metadata.fromCache&&ok)S[ok]=true;fresh();refresh()},err);
+ col("vols","vols","volOk");col("congs","congs","congOk");col("ovr","ovr",null);
+}
+function goLocal(){S.mode="local";loadLocal();setSync(false,"Modo local: los cambios se guardan solo en este teléfono");refresh()}
+/* ---------- programa ---------- */
+const volList=()=>Object.entries(S.vols).map(([id,v])=>({id,...v})).filter(v=>v.n).sort((a,b)=>(a.o||0)-(b.o||0)||a.id.localeCompare(b.id));
+const congList=()=>{const l=Object.entries(S.congs).map(([id,c])=>({id,...c})).filter(c=>c.n).sort((a,b)=>(a.o||0)-(b.o||0));return l.length?l:DEF_CONGS.map((n,i)=>({id:"c"+String(i+1).padStart(2,"0"),n,o:i+1,def:true}))};
+function build(){
+ const c=cfg(),vols=volList(),act=v=>v.a!==false;
+ const fest={};(c.fest||[]).forEach(f=>{if(f.f)fest[f.f]=f.n||"Festivo"});
+ const rot=(c.rot||[]).filter(Boolean),pA={},pC={},kA={},kC={},rows=[],days=[];
+ CODES.forEach(k=>pC[k]=vols.filter(v=>act(v)&&v.d&&v.d[k]));
+ const poolA=g=>pA[g]||(pA[g]=vols.filter(v=>act(v)&&v.s==="H"&&v.d&&v.d.A&&v.c===g));
+ const byName={};vols.forEach(v=>{if(!byName[v.n])byName[v.n]=v});
+ let d=pd(c.inicio),end=pd(c.termino),i=0;
+ if(!(d<=end))return{rows,days,byName};
+ while(d<=end&&i<400){
+  const ds=ks(d),w=dow(d),f=fest[ds]||"",sdf=w>=5||!!f,seq=(sdf?c.sdf:c.lv).filter(s=>s&&s.c),g=rot.length?rot[i%rot.length]:"";
+  const day={ds,w,f,sdf,g,rows:[]};
+  seq.forEach((s,j)=>{
+   const slot=j+1,code=s.c;let T,P;
+   if(code==="A"){kA[g]=(kA[g]||0)+1;T=kA[g];P=poolA(g)}else{kC[code]=(kC[code]||0)+1;T=kC[code];P=pC[code]||[]}
+   const U=P.length,off=code==="A"?0:2*(slot-1),used=new Set();day.rows.forEach(r=>{if(r.v1)used.add(r.v1);if(r.v2)used.add(r.v2)});
+   const seen=[],pick=[];
+   if(c.auto!==false&&U)for(let k=0;k<8&&pick.length<2;k++){const n=P[(2*T-2+off+k)%U].n;if(!seen.includes(n)&&!used.has(n))pick.push(n);seen.push(n)}
+   const o=S.ovr[ds+"_"+code]||{},v1=o.m1||pick[0]||"",v2=o.m2||pick[1]||"";
+   const r={ds,code,h:s.h||"",obs:s.o||"",slot,g,f,v1,v2,m1:o.m1||"",m2:o.m2||"",a1:pick[0]||"",a2:pick[1]||"",nota:o.nota||"",day};
+   day.rows.push(r);rows.push(r)});
+  const cnt={};day.rows.forEach(r=>[r.v1,r.v2].forEach(n=>{if(n)cnt[n]=(cnt[n]||0)+1}));
+  day.rows.forEach(r=>{
+   const okA=n=>{const v=byName[n];return v&&v.c===r.g&&v.s==="H"};
+   r.est=!r.v1&&!r.v2?"Sin cubrir":!r.v1||!r.v2?"Incompleto":(r.v1===r.v2||cnt[r.v1]>1||cnt[r.v2]>1)?"Doble turno":(r.code==="A"&&(!okA(r.v1)||!okA(r.v2)))?"Revisar requisito":"Cubierto"});
+  days.push(day);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);i++}
+ return{rows,days,byName};
+}
+const cls=e=>"s-"+String(e).split(" ")[0];
+const telOf=n=>{const v=R.byName[n];return v&&v.t?v.t:""};
+const congOf=n=>{const v=R.byName[n];return v&&v.c?v.c:""};
+function stats(rows){const o={t:rows.length,ok:0,inc:0,sin:0,al:0};rows.forEach(r=>{if(r.est==="Cubierto")o.ok++;else if(r.est==="Incompleto")o.inc++;else if(r.est==="Sin cubrir")o.sin++;else o.al++});return o}
+/* ---------- vistas ---------- */
+const ICON={inicio:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',programa:'<path d="M4 5h16v15H4zM4 10h16M9 3v4m6-4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',voluntarios:'<path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9c.5-3.5 3-5 6-5s5.5 1.5 6 5m1-9a3 3 0 1 0 0-6m2 15c-.3-2.3-1.4-3.8-3-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',congregaciones:'<path d="M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',ajustes:'<path d="M4 7h10m4 0h2M4 17h4m4 0h8M14 5v4m-6 6v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const TABS=[["inicio","Hoy"],["programa","Programa"],["voluntarios","Voluntarios"],["congregaciones","Congregaciones"],["ajustes","Ajustes"]];
+function tabs(){$("#tabs").innerHTML=TABS.map(([k,t])=>`<a href="#${k}" class="${S.view===k?"on":""}" aria-current="${S.view===k?"page":"false"}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${t}</a>`).join("")}
+function refDay(){const c=cfg(),t=ks(new Date());let r=S.ref||t;if(r<c.inicio)r=c.inicio;if(r>c.termino)r=c.termino;return r}
+function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.cos((a-90)*Math.PI/180),cy+r*Math.sin((a-90)*Math.PI/180)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+const COL={"Cubierto":"var(--ok)","Incompleto":"#e3a21a","Sin cubrir":"var(--bad)","Doble turno":"var(--al)","Revisar requisito":"var(--al)"};
+function dial(day){
+ const hrs=h=>{const m=String(h).match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);if(!m)return null;let a=+m[1]+m[2]/60,b=+m[3]+m[4]/60;if(b<=a)b+=24;return[a,b]};
+ let s=`<svg viewBox="-22 -4 364 328" role="img" aria-label="Reloj de 24 horas con los turnos del día"><circle cx="160" cy="160" r="118" fill="none" stroke="var(--line)" stroke-width="30"/>`;
+ for(let h=0;h<24;h++){const a=(h/24*360-90)*Math.PI/180,r1=h%6?140:136;s+=`<line x1="${(160+r1*Math.cos(a)).toFixed(1)}" y1="${(160+r1*Math.sin(a)).toFixed(1)}" x2="${(160+146*Math.cos(a)).toFixed(1)}" y2="${(160+146*Math.sin(a)).toFixed(1)}" stroke="var(--mut)" stroke-width="${h%6?1:2}"/>`}
+ [[0,"0h"],[6,"6h"],[12,"12h"],[18,"18h"]].forEach(([h,t])=>{const a=(h/24*360-90)*Math.PI/180;s+=`<text x="${(160+156*Math.cos(a)).toFixed(1)}" y="${(160+156*Math.sin(a)+5).toFixed(1)}" text-anchor="middle" font-size="13" fill="var(--mut)">${t}</text>`});
+ day.rows.forEach(r=>{const hh=hrs(r.h);if(!hh)return;const a0=hh[0]/24*360+.8,a1=hh[1]/24*360-.8;s+=`<path d="${arc(160,160,118,a0,a1)}" fill="none" stroke="${COL[r.est]}" stroke-width="30"/>`;const m=((a0+a1)/2-90)*Math.PI/180;if(a1-a0>12)s+=`<text x="${(160+118*Math.cos(m)).toFixed(1)}" y="${(160+118*Math.sin(m)+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${esc(r.code)}</text>`});
+ if(day.ds===ks(new Date())){const n=new Date(),a=((n.getHours()+n.getMinutes()/60)/24*360-90)*Math.PI/180;s+=`<line x1="160" y1="160" x2="${(160+100*Math.cos(a)).toFixed(1)}" y2="${(160+100*Math.sin(a)).toFixed(1)}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="160" cy="160" r="5" fill="var(--ink)"/>`}
+ const st=stats(day.rows);
+ s+=`<text x="160" y="128" text-anchor="middle" font-size="15" fill="var(--mut)">Turno A</text><text x="160" y="156" text-anchor="middle" font-size="${day.g.length>14?17:21}" font-weight="800" fill="var(--ink)">${esc(day.g||"—")}</text><text x="160" y="186" text-anchor="middle" font-size="30" font-weight="800" fill="${st.ok===st.t?"var(--ok)":"var(--wa)"}">${st.ok}/${st.t}</text><text x="160" y="206" text-anchor="middle" font-size="13" fill="var(--mut)">turnos cubiertos</text></svg>`;
+ return s}
+function shiftRow(r){
+ const n=x=>x?`${esc(x)}`:`<span class="empty">Por asignar</span>`;
+ const t=[r.v1,r.v2].filter(Boolean).map(x=>telOf(x)).filter(Boolean).join(" · ");
+ return`<div class="shift" tabindex="0" role="button" data-shift="${esc(r.ds+"_"+r.code)}"><div class="code">${esc(r.code)}</div><div class="who">${n(r.v1)} <span style="color:var(--mut)">y</span> ${n(r.v2)}<small>${esc(r.h)}${t?" · "+esc(t):""}${r.m1||r.m2?" · ajuste manual":""}${r.nota?" · "+esc(r.nota):""}</small></div><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`}
+function vInicio(){
+ const rd=refDay(),day=R.days.find(d=>d.ds===rd),all=stats(R.rows),t=ks(new Date()),c=cfg();
+ if(!day)return`<div class="note w">Revise las fechas del período en Ajustes.</div>`;
+ const lbl=rd===t?"Hoy":rd===c.inicio&&t<c.inicio?"Primer día del período":"";
+ const pct=all.t?Math.round(all.ok/all.t*100):0,nv=volList().filter(v=>v.a!==false).length;
+ const falt=congList().filter(g=>(c.rot||[]).includes(g.n)&&volList().filter(v=>v.a!==false&&v.s==="H"&&v.d&&v.d.A&&v.c===g.n).length<2);
+ const next=R.days.filter(d=>d.ds>=ks(new Date())||d.ds>=c.inicio).slice(0,60).flatMap(d=>d.rows).filter(r=>r.est!=="Cubierto").slice(0,6);
+ return`<div class="hero"><div class="card dial"><div class="daynav"><button class="ib" data-go="-1" aria-label="Día anterior">‹</button><b>${lbl?esc(lbl)+"<br>":""}<span style="font-weight:600;font-size:15px">${esc(fmtL(rd))}</span></b><button class="ib" data-go="1" aria-label="Día siguiente">›</button></div>${dial(day)}${day.f?`<p style="text-align:center;margin:6px 0 0"><span class="fest">Festivo: ${esc(day.f)}</span></p>`:""}</div>
+ <div class="card"><div class="sec" style="margin-top:0"><h2>Turnos del día</h2><span class="hr">${day.sdf?"Modalidad sábado/domingo/festivo":"Lunes a viernes"}</span></div>${day.rows.map(shiftRow).join("")}<p class="hr" style="margin:10px 0 0">Toque un turno para cambiar a los vigilantes.</p></div></div>
+ <div class="kpis"><div class="kpi"><b style="color:var(--act)">${pct}%</b><span>cobertura del período</span></div><div class="kpi"><b style="color:var(--ok)">${all.ok}</b><span>turnos cubiertos de ${all.t}</span></div><div class="kpi"><b style="color:var(--wa)">${all.inc+all.sin}</b><span>incompletos o sin cubrir</span></div><div class="kpi"><b style="color:var(--al)">${all.al}</b><span>alertas a revisar</span></div><div class="kpi"><b>${nv}</b><span>voluntarios activos</span></div></div>
+ <div class="grid2 alerts"><div class="card"><h2 style="font-size:20px;margin-bottom:6px">Próximos pendientes</h2>${next.length?next.map(r=>`<div class="mini" data-shift="${esc(r.ds+"_"+r.code)}" style="cursor:pointer"><span>${esc(fmt(r.ds))} · Turno <b>${esc(r.code)}</b> · ${esc(r.h)}</span><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join(""):`<p class="empty">Todo cubierto en los próximos días.</p>`}</div>
+ <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Congregaciones sin 2 hermanos para el Turno A</h2>${falt.length?falt.map(g=>`<div class="mini" data-cong="${esc(g.id)}" style="cursor:pointer"><span>${esc(g.n)}</span><span class="pill s-Incompleto">Registrar varones</span></div>`).join(""):`<p class="empty">Todas tienen al menos 2 hermanos disponibles.</p>`}</div></div>
+ <div class="sec"><h2>Comité de vigilancia</h2></div><div class="card">${(S.com||DEF_COM).map(p=>`<div class="mini" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(p.n)}</b><br><span class="hr" style="white-space:normal">${esc(p.r)}</span></span><span style="white-space:nowrap">${esc(p.t)}</span></div>`).join("")}</div>`}
+function months(){const m=[];R.days.forEach(d=>{const k=d.ds.slice(0,7);if(!m.includes(k))m.push(k)});return m}
+function vPrograma(){
+ const ms=months();if(!S.mes||!ms.includes(S.mes))S.mes=(ms.find(m=>m===ks(new Date()).slice(0,7))||ms[0]);
+ const q=S.q.trim().toLowerCase();
+ let days=R.days.filter(d=>d.ds.startsWith(S.mes));
+ const keep=r=>(S.fil==="todos"||(S.fil==="pend"&&(r.est==="Incompleto"||r.est==="Sin cubrir"))||(S.fil==="al"&&(r.est==="Doble turno"||r.est==="Revisar requisito")))&&(!q||(r.v1+" "+r.v2+" "+r.g).toLowerCase().includes(q));
+ const st=stats(days.flatMap(d=>d.rows));
+ const html=days.map(d=>{const rs=d.rows.filter(keep);if(!rs.length)return"";return`<div class="card day"><div class="dayh"><h3>${esc(fmtL(d.ds))}</h3><span>Turno A: <b>${esc(d.g)}</b>${d.f?` <span class="fest">${esc(d.f)}</span>`:""}</span></div>${rs.map(shiftRow).join("")}</div>`}).join("");
+ return`<div class="chips" role="tablist">${ms.map(m=>{const d=pd(m+"-01");return`<button class="chip ${m===S.mes?"on":""}" data-mes="${m}">${MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)} ${d.getFullYear()}</button>`}).join("")}</div>
+ <div class="kpis" style="margin:12px 0"><div class="kpi"><b>${st.t}</b><span>turnos del mes</span></div><div class="kpi"><b style="color:var(--ok)">${st.ok}</b><span>cubiertos</span></div><div class="kpi"><b style="color:var(--wa)">${st.inc+st.sin}</b><span>pendientes</span></div><div class="kpi"><b style="color:var(--al)">${st.al}</b><span>alertas</span></div></div>
+ <div class="chips" style="margin-bottom:10px">${[["todos","Todos"],["pend","Pendientes"],["al","Alertas"]].map(([k,t])=>`<button class="chip ${S.fil===k?"on":""}" data-fil="${k}">${t}</button>`).join("")}<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(monthText(days))}">Enviar mes por WhatsApp</a><button class="chip" data-copy="mes">Copiar mes</button></div>
+ <input class="srch" id="q" type="search" placeholder="Buscar por nombre o congregación" value="${esc(S.q)}" aria-label="Buscar">
+ <div style="margin-top:12px">${html||`<p class="empty">No hay turnos con este filtro.</p>`}</div>`}
+function monthText(days){return"PROGRAMA DE VIGILANCIA\n"+cfg().direccion+"\n\n"+days.map(d=>"*"+fmtL(d.ds)+"* (Turno A: "+d.g+")\n"+d.rows.map(r=>r.code+" "+r.h+": "+(r.v1||"—")+" / "+(r.v2||"—")).join("\n")).join("\n\n")}
+function vVols(){
+ const q=S.vq.trim().toLowerCase(),cnt={},nx={},t=ks(new Date());
+ R.rows.forEach(r=>[r.v1,r.v2].forEach(n=>{if(!n)return;cnt[n]=(cnt[n]||0)+1;if(r.ds>=t&&(!nx[n]||r.ds<nx[n]))nx[n]=r.ds}));
+ const l=volList().filter(v=>(!q||v.n.toLowerCase().includes(q))&&(!S.vc||v.c===S.vc));
+ return`<div class="sec" style="margin-top:4px"><h2>Voluntarios <span class="hr">(${volList().length})</span></h2><button class="btn p" data-newvol ${S.canW?"":"disabled"}>+ Agregar voluntario</button></div>
+ <div class="grid2" style="gap:8px;margin-bottom:12px"><input class="srch" id="vq" type="search" placeholder="Buscar voluntario" value="${esc(S.vq)}" aria-label="Buscar voluntario"><select class="srch" id="vc" aria-label="Filtrar por congregación"><option value="">Todas las congregaciones</option>${congList().map(g=>`<option ${S.vc===g.n?"selected":""}>${esc(g.n)}</option>`).join("")}</select></div>
+ <div class="card list">${l.length?l.map(v=>`<div class="row" tabindex="0" role="button" data-vol="${esc(v.id)}"><div><h4>${esc(v.n)}${v.a===false?' <span class="pill s-Sin">Inactivo</span>':""}</h4><p>${esc(v.c||"Sin congregación")} · ${v.s==="H"?"Hermano":v.s==="M"?"Hermana":"—"}${v.t?" · "+esc(v.t):""}</p><div class="av">${CODES.map(k=>`<span class="${v.d&&v.d[k]?"y":""}">${k}</span>`).join("")}</div></div><div class="big">${cnt[v.n]||0}<small>turnos${nx[v.n]?"<br>próx. "+esc(fmt(nx[v.n])):""}</small></div></div>`).join(""):`<p class="empty" style="padding:8px">${volList().length?"Nadie coincide con la búsqueda.":"Aún no hay voluntarios. Toque «Agregar voluntario» para registrar al primero: el programa empezará a asignarlo solo."}</p>`}</div>`}
+function vCongs(){
+ const c=cfg(),vs=volList().filter(v=>v.a!==false);
+ return`<div class="sec" style="margin-top:4px"><h2>Congregaciones</h2></div><div class="card list">${congList().map(g=>{const dA=R.rows.filter(r=>r.code==="A"&&r.g===g.n),ok=dA.filter(r=>r.est==="Cubierto").length,h=vs.filter(v=>v.s==="H"&&v.d&&v.d.A&&v.c===g.n).length,al=!(c.rot||[]).includes(g.n)?"Sin días":h<2?"Faltan varones":ok<dA.length?"Pendientes":"OK";
+ return`<div class="row" tabindex="0" role="button" data-cong="${esc(g.id)}"><div><h4>${esc(g.n)}</h4><p>${g.coord?esc(g.coord)+(g.tel?" · "+esc(g.tel):""):"Sin coordinador registrado"}</p><div class="av"><span>${h} varones Turno A</span><span>${vs.filter(v=>v.c===g.n).length} voluntarios</span></div></div><div class="big">${ok}/${dA.length}<small>Turno A cubiertos<br><span class="pill ${al==="OK"?"s-Cubierto":"s-Incompleto"}">${al}</span></small></div></div>`}).join("")}</div>`}
+function vAjustes(){
+ const c=cfg(),dis=S.canW?"":"disabled",ro=S.canW?"":"readonly";
+ const seq=(k,t)=>`<div class="card"><h3 style="font-size:18px">${t}</h3>${c[k].map((s,i)=>`<div class="mini" style="grid-template-columns:42px minmax(0,1fr)"><div class="code" style="width:38px;height:38px">${esc(s.c)}</div><input class="inp" data-seq="${k}" data-i="${i}" value="${esc(s.h)}" aria-label="Horario turno ${esc(s.c)}" ${ro}></div>`).join("")}</div>`;
+ return`<div class="sec" style="margin-top:4px"><h2>Ajustes del programa</h2></div>
+ ${S.mode==="db"&&!S.cfgOk?`<div class="note w">Cargando la configuración compartida… espere antes de guardar.</div>`:""}
+ <div class="grid2"><div class="card"><h3 style="font-size:18px">Período</h3><label class="f" for="ini">Fecha de inicio</label><input class="inp" type="date" id="ini" value="${esc(c.inicio)}" ${ro}><label class="f" for="fin">Fecha de término</label><input class="inp" type="date" id="fin" value="${esc(c.termino)}" ${ro}><label class="f" for="dir">Dirección</label><input class="inp" id="dir" value="${esc(c.direccion)}" ${ro}><label class="f">Asignación automática</label><div class="tog"><button data-auto="1" class="${c.auto!==false?"on":""}" ${dis}>Sí</button><button data-auto="0" class="${c.auto===false?"on":""}" ${dis}>No</button></div></div>
+ <div class="card"><h3 style="font-size:18px">Festivos</h3><p class="hr" style="white-space:normal">Se programan como sábado o domingo (con turno ES).</p>${(c.fest||[]).map((f,i)=>`<div class="mini"><span>${esc(fmt(f.f))} ${esc(pd(f.f).getFullYear())}</span><span>${esc(f.n)}</span><button class="ib" data-delfest="${i}" aria-label="Quitar festivo" ${dis}>✕</button></div>`).join("")}<div class="mini" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><input class="inp" type="date" id="nff" aria-label="Fecha del festivo" ${ro}><input class="inp" id="nfn" placeholder="Nombre" aria-label="Nombre del festivo" ${ro}><button class="ib" data-addfest aria-label="Agregar festivo" ${dis}>+</button></div></div>
+ ${seq("lv","Horarios lunes a viernes")}${seq("sdf","Horarios sábados, domingos y festivos")}
+ <div class="card"><h3 style="font-size:18px">Rotación del Turno A</h3><p class="hr" style="white-space:normal">Una congregación por día, en este orden, repitiéndose desde la fecha de inicio.</p>${(c.rot||[]).map((g,i)=>`<div class="mini" style="grid-template-columns:28px minmax(0,1fr) auto auto auto"><b>${i+1}</b><span>${esc(g)}${(c.rot||[]).filter(x=>x===g).length>1?' <span class="pill s-Incompleto">repetida</span>':""}</span><button class="ib" data-rot="up" data-i="${i}" aria-label="Subir" ${dis}>↑</button><button class="ib" data-rot="dn" data-i="${i}" aria-label="Bajar" ${dis}>↓</button><button class="ib" data-rot="del" data-i="${i}" aria-label="Quitar" ${dis}>✕</button></div>`).join("")}<div class="mini" style="grid-template-columns:minmax(0,1fr) auto"><select class="inp" id="nrot" aria-label="Congregación a agregar" ${dis}>${congList().map(g=>`<option>${esc(g.n)}</option>`).join("")}</select><button class="btn" data-addrot ${dis}>Agregar</button></div></div>
+ <div class="card"><h3 style="font-size:18px">Comité de vigilancia</h3>${(S.com||DEF_COM).map((p,i)=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><span class="hr">${esc(p.r)}</span><div class="grid2" style="gap:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><input class="inp" data-com="${i}" data-k="n" value="${esc(p.n)}" aria-label="Nombre" ${ro}><input class="inp" data-com="${i}" data-k="t" value="${esc(p.t)}" aria-label="Celular" ${ro}></div></div>`).join("")}<div class="acts"><button class="btn p" data-savecom ${dis}>Guardar comité</button></div></div></div>
+ <div class="acts"><button class="btn p" data-savecfg ${dis||(S.mode==="db"&&!S.cfgOk?"disabled":"")}>Guardar período y horarios</button></div>
+ <div class="note i" style="margin-top:18px"><b>Cómo se asigna:</b> el Turno A rota entre los hermanos disponibles de la congregación del día; los turnos ES, B, C y D rotan entre los voluntarios disponibles para cada turno, evitando que la misma persona tenga dos turnos el mismo día. Un cambio manual siempre tiene prioridad.</div>`}
+function render(){
+ if(!R)return;tabs();const c=cfg();$("#sub").textContent=c.direccion+" · "+fmt(c.inicio)+" "+pd(c.inicio).getFullYear()+" al "+fmt(c.termino)+" "+pd(c.termino).getFullYear();
+ const f={inicio:vInicio,programa:vPrograma,voluntarios:vVols,congregaciones:vCongs,ajustes:vAjustes}[S.view]||vInicio;
+ const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;
+ $("#app").innerHTML=(S.canW?"":`<div class="note w">Puede ver el programa, pero no tiene permiso para modificarlo.</div>`)+f();
+ if(id&&(id==="q"||id==="vq")){const e=document.getElementById(id);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}}
+let rT=0;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{R=build();render();if(open)reopen()},30)}
+/* ---------- hojas ---------- */
+let open=null;
+function sheet(html,o){open=o||null;$("#sheet").innerHTML=`<button class="ib x" data-close aria-label="Cerrar">✕</button>`+html;$("#sh").className="open";const f=$("#sheet").querySelector("input,select");if(f&&!f.readOnly&&matchMedia("(min-width:700px)").matches)f.focus()}
+function closeSheet(){open=null;$("#sh").className=""}
+function reopen(){}
+function shSheet(key){
+ const r=R.rows.find(x=>x.ds+"_"+x.code===key);if(!r)return;const vs=volList().filter(v=>v.a!==false),dis=S.canW?"":"disabled";
+ const busy=new Set();r.day.rows.forEach(x=>{if(x!==r){if(x.v1)busy.add(x.v1);if(x.v2)busy.add(x.v2)}});
+ const elig=r.code==="A"?vs.filter(v=>v.c===r.g&&v.s==="H"):vs.filter(v=>v.d&&v.d[r.code]);
+ const rest=vs.filter(v=>!elig.includes(v));
+ const opts=(cur,auto)=>`<option value="">Automático${auto?" ("+esc(auto)+")":" (nadie disponible)"}</option><optgroup label="${r.code==="A"?"Hermanos de "+esc(r.g):"Disponibles para el turno "+esc(r.code)}">${elig.map(v=>`<option ${v.n===cur?"selected":""} value="${esc(v.n)}">${esc(v.n)}${busy.has(v.n)?" · ya tiene turno este día":""}</option>`).join("")}</optgroup><optgroup label="Otros voluntarios">${rest.map(v=>`<option ${v.n===cur?"selected":""} value="${esc(v.n)}">${esc(v.n)}</option>`).join("")}</optgroup>`;
+ const msg=[r.v1,r.v2].filter(Boolean).map(n=>`${n}${telOf(n)?" ("+telOf(n)+")":""}`).join(" y ");
+ sheet(`<h3>Turno ${esc(r.code)} · ${esc(r.h)}</h3><p class="hr" style="white-space:normal">${esc(fmtL(r.ds))} · Turno A: ${esc(r.g)}</p><p style="margin:6px 0"><span class="pill ${cls(r.est)}">${esc(r.est)}</span> <span class="hr" style="white-space:normal">${esc(r.obs)}</span></p>
+ <label class="f" for="m1">Vigilante 1</label><select class="inp" id="m1" ${dis}>${opts(r.m1,r.a1)}</select><label class="f" for="m2">Vigilante 2</label><select class="inp" id="m2" ${dis}>${opts(r.m2,r.a2)}</select><label class="f" for="nt">Nota</label><input class="inp" id="nt" value="${esc(r.nota)}" placeholder="Opcional" ${S.canW?"":"readonly"}>
+ <div class="acts"><button class="btn p" data-saveshift="${esc(key)}" ${dis}>Guardar</button>${r.m1||r.m2||r.nota?`<button class="btn" data-autoshift="${esc(key)}" ${dis}>Volver a automático</button>`:""}${msg?`<a class="btn" href="https://wa.me/?text=${encodeURIComponent("Turno de vigilancia "+r.code+" · "+fmtL(r.ds)+" · "+r.h+"\n"+cfg().direccion+"\nVigilantes: "+[r.v1,r.v2].filter(Boolean).join(" y "))}">WhatsApp</a>`:""}</div>${msg?`<p class="hr" style="white-space:normal;margin-top:10px">${esc(msg)}</p>`:""}`)}
+function volSheet(id){
+ const v=id?{...S.vols[id]}:{n:"",c:"",s:"H",t:"",a:true,d:{}},dis=S.canW?"":"disabled",ro=S.canW?"":"readonly";v.d={...(v.d||{})};
+ const mine=id?R.rows.filter(r=>r.v1===v.n||r.v2===v.n):[];
+ const txt=mine.map(r=>fmtL(r.ds)+" · Turno "+r.code+" "+r.h+" · con "+((r.v1===v.n?r.v2:r.v1)||"—")).join("\n");
+ sheet(`<h3>${id?"Editar voluntario":"Nuevo voluntario"}</h3><form id="vf"><label class="f" for="vn">Nombre y apellido</label><input class="inp" id="vn" value="${esc(v.n)}" required ${ro}>
+ <label class="f" for="vcg">Congregación</label><select class="inp" id="vcg" ${dis}><option value="">Elegir…</option>${congList().map(g=>`<option ${g.n===v.c?"selected":""}>${esc(g.n)}</option>`).join("")}</select>
+ <label class="f">Sexo</label><div class="tog" data-grp="s"><button type="button" data-v="H" class="${v.s==="H"?"on":""}" ${dis}>Hermano</button><button type="button" data-v="M" class="${v.s==="M"?"on":""}" ${dis}>Hermana</button></div>
+ <label class="f" for="vt">Teléfono</label><input class="inp" id="vt" type="tel" value="${esc(v.t)}" placeholder="+56 9 …" ${ro}>
+ <label class="f">Turnos en que puede participar</label><div class="tog" data-grp="d">${CODES.map(k=>`<button type="button" data-v="${k}" class="${v.d[k]?"on":""}" ${dis}>${k}</button>`).join("")}</div><p class="hr" style="white-space:normal;margin:4px 0 0">A 00–08 (solo hermanos) · ES 08–13 fin de semana · B 12–13 / 13–17 · C 17–21 · D 21–24</p>
+ <label class="f">Activo</label><div class="tog" data-grp="a"><button type="button" data-v="1" class="${v.a!==false?"on":""}" ${dis}>Sí</button><button type="button" data-v="0" class="${v.a===false?"on":""}" ${dis}>No, pausar</button></div>
+ <div class="acts"><button class="btn p" type="submit" ${dis}>Guardar</button>${id?`<button class="btn d" type="button" data-delvol="${esc(id)}" ${dis}>Eliminar</button>`:""}</div></form>
+ ${id?`<h3 style="font-size:18px;margin-top:20px">Sus turnos (${mine.length})</h3>${mine.length?`<div class="acts" style="margin-top:6px"><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Hola "+v.n+", tus turnos de vigilancia ("+cfg().direccion+"):\n"+txt)}">Enviar por WhatsApp</a><button class="btn" data-copytxt="${esc(txt)}">Copiar</button></div>`+mine.slice(0,80).map(r=>`<div class="mini"><span class="code" style="width:34px;height:34px;font-size:13px">${esc(r.code)}</span><span>${esc(fmtL(r.ds))}<br><span class="hr">${esc(r.h)} · con ${esc((r.v1===v.n?r.v2:r.v1)||"—")}</span></span><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join(""):`<p class="empty">Todavía no tiene turnos asignados.</p>`}`:""}`,{t:"vol",id});
+ $("#sheet").dataset.vid=id||"";$("#sheet").dataset.s=v.s||"";$("#sheet").dataset.a=v.a===false?"0":"1";$("#sheet").dataset.d=JSON.stringify(v.d)}
+function congSheet(id){
+ const g=congList().find(x=>x.id===id);if(!g)return;const dis=S.canW?"":"disabled",ro=S.canW?"":"readonly";
+ const dA=R.rows.filter(r=>r.code==="A"&&r.g===g.n),txt=dA.map(r=>fmtL(r.ds)+": "+(r.v1||"—")+" y "+(r.v2||"—")).join("\n");
+ const hs=volList().filter(v=>v.c===g.n&&v.s==="H"&&v.d&&v.d.A&&v.a!==false);
+ sheet(`<h3>${esc(g.n)}</h3><p class="hr">${dA.length} días de Turno A · ${hs.length} hermanos disponibles</p><form id="cf"><label class="f" for="cco">Coordinador</label><input class="inp" id="cco" value="${esc(g.coord||"")}" ${ro}><label class="f" for="cte">Teléfono</label><input class="inp" id="cte" type="tel" value="${esc(g.tel||"")}" ${ro}><label class="f" for="cma">Correo electrónico</label><input class="inp" id="cma" type="email" value="${esc(g.mail||"")}" ${ro}><div class="acts"><button class="btn p" type="submit" ${dis}>Guardar contacto</button></div></form>
+ <h3 style="font-size:18px;margin-top:20px">Días de Turno A</h3><div class="acts" style="margin-top:6px"><a class="btn" href="https://wa.me/?text=${encodeURIComponent("Turno A (00:00 a 08:00) · "+g.n+"\n"+cfg().direccion+"\n"+txt)}">Enviar por WhatsApp</a><button class="btn" data-copytxt="${esc(txt)}">Copiar</button></div>${dA.map(r=>`<div class="mini" data-shift="${esc(r.ds+"_A")}" style="cursor:pointer"><span class="code" style="width:34px;height:34px;font-size:13px">A</span><span>${esc(fmtL(r.ds))}<br><span class="hr">${esc(r.v1||"Por asignar")} y ${esc(r.v2||"Por asignar")}</span></span><span class="pill ${cls(r.est)}">${esc(r.est)}</span></div>`).join("")}`,{t:"cong",id})}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast("Copiado. Péguelo en su mensaje."),()=>toast("No se pudo copiar en este dispositivo."))}catch(e){toast("No se pudo copiar en este dispositivo.")}}
+/* ---------- acciones ---------- */
+function cfgCopy(){return JSON.parse(JSON.stringify(cfg()))}
+function saveCfg(c){if(S.mode==="db"&&!S.cfgOk){toast("Espere a que cargue la configuración.");return}write("config/main",c)}
+async function ensureCongs(){if(Object.keys(S.congs).length||S.mode==="db"&&!S.congOk)return;for(const g of congList())await write("congs/"+g.id,{n:g.n,o:g.o})}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,a,[data-shift],[data-vol],[data-cong],.shade");if(!t)return;const ds=t.dataset;
+ if(t.id==="shade"||ds.close!==undefined){closeSheet();return}
+ if(ds.go){const days=R.days.map(d=>d.ds),i=days.indexOf(refDay()),j=Math.max(0,Math.min(days.length-1,i+ +ds.go));S.ref=days[j];render();return}
+ if(ds.shift!==undefined&&!t.matches("button")){shSheet(ds.shift);return}
+ if(ds.vol!==undefined){volSheet(ds.vol);return}
+ if(ds.cong!==undefined&&!t.matches("button")){congSheet(ds.cong);return}
+ if(ds.mes){S.mes=ds.mes;render();return}
+ if(ds.fil){S.fil=ds.fil;render();return}
+ if(ds.copy==="mes"){copy(monthText(R.days.filter(d=>d.ds.startsWith(S.mes))));return}
+ if(ds.copytxt!==undefined){copy(ds.copytxt);return}
+ if(!S.canW&&t.matches("button[data-saveshift],button[data-autoshift],button[data-newvol],button[data-delvol]"))return;
+ if(ds.newvol!==undefined){volSheet(null);return}
+ if(ds.saveshift){const m1=$("#m1").value,m2=$("#m2").value,n=$("#nt").value.trim();write("ovr/"+ds.saveshift,m1||m2||n?{m1,m2,nota:n}:null);closeSheet();return}
+ if(ds.autoshift){write("ovr/"+ds.autoshift,null);closeSheet();return}
+ if(ds.delvol){if(t.dataset.sure){write("vols/"+ds.delvol,null);closeSheet()}else{t.dataset.sure="1";t.textContent="Toque otra vez para eliminar"}return}
+ const tg=t.closest(".tog[data-grp]");if(tg&&t.matches("button")){const sh=$("#sheet"),g=tg.dataset.grp;if(g==="d"){const d=JSON.parse(sh.dataset.d||"{}");d[t.dataset.v]=!d[t.dataset.v];sh.dataset.d=JSON.stringify(d);t.classList.toggle("on")}else{sh.dataset[g]=t.dataset.v;tg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===t))}return}
+ if(ds.auto){const c=cfgCopy();c.auto=ds.auto==="1";saveCfg(c);return}
+ if(ds.delfest){const c=cfgCopy();c.fest.splice(+ds.delfest,1);saveCfg(c);return}
+ if(ds.addfest!==undefined){const f=$("#nff").value,n=$("#nfn").value.trim();if(!f){toast("Elija la fecha del festivo.");return}const c=cfgCopy();c.fest=(c.fest||[]).filter(x=>x.f!==f).concat({f,n:n||"Festivo"}).sort((a,b)=>a.f.localeCompare(b.f));saveCfg(c);return}
+ if(ds.rot){const c=cfgCopy(),i=+ds.i,r=c.rot;if(ds.rot==="del")r.splice(i,1);else{const j=ds.rot==="up"?i-1:i+1;if(j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]]}saveCfg(c);return}
+ if(ds.addrot!==undefined){const c=cfgCopy();c.rot.push($("#nrot").value);saveCfg(c);return}
+ if(ds.savecfg!==undefined){const c=cfgCopy(),a=$("#ini").value,b=$("#fin").value;if(!a||!b||a>b){toast("Revise las fechas: el término debe ser posterior al inicio.");return}if((pd(b)-pd(a))/864e5>365){toast("El período puede durar como máximo un año.");return}c.inicio=a;c.termino=b;c.direccion=$("#dir").value.trim()||c.direccion;document.querySelectorAll("[data-seq]").forEach(x=>{c[x.dataset.seq][+x.dataset.i].h=x.value.trim()});saveCfg(c);toast("Guardado.");return}
+ if(ds.savecom!==undefined){const l=JSON.parse(JSON.stringify(S.com||DEF_COM));document.querySelectorAll("[data-com]").forEach(x=>{l[+x.dataset.com][x.dataset.k]=x.value.trim()});write("config/comite",{list:l});toast("Guardado.");return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open!==undefined&&$("#sh").className)closeSheet();if((e.key==="Enter"||e.key===" ")&&e.target.matches("[role=button]")){e.preventDefault();e.target.click()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;render()}if(e.target.id==="vq"){S.vq=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="vc"){S.vc=e.target.value;render()}});
+document.addEventListener("submit",async e=>{e.preventDefault();if(!S.canW)return;const sh=$("#sheet");
+ if(e.target.id==="vf"){const n=$("#vn").value.trim();if(!n){toast("Escriba el nombre.");return}const id=sh.dataset.vid||("v"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  if(volList().some(v=>v.n.toLowerCase()===n.toLowerCase()&&v.id!==id)){toast("Ya existe un voluntario con ese nombre.");return}
+  const old=S.vols[id]||{};const d=JSON.parse(sh.dataset.d||"{}");if(sh.dataset.s!=="H")d.A=false;
+  write("vols/"+id,{n,c:$("#vcg").value,s:sh.dataset.s||"",t:$("#vt").value.trim(),a:sh.dataset.a!=="0",d,o:old.o||Date.now()});
+  if(sh.dataset.s==="M"&&JSON.parse(sh.dataset.d||"{}").A)toast("El Turno A es solo para hermanos: se desmarcó.");closeSheet()}
+ if(e.target.id==="cf"&&open&&open.t==="cong"){await ensureCongs();const g=congList().find(x=>x.id===open.id);if(!g)return;write("congs/"+g.id,{n:g.n,o:g.o,coord:$("#cco").value.trim(),tel:$("#cte").value.trim(),mail:$("#cma").value.trim()});closeSheet()}});
+function route(){const h=location.hash.slice(1);S.view=TABS.some(t=>t[0]===h)?h:"inicio";closeSheet();render();window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+S.view=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):"inicio";
+R=build();render();connect();
+}
+</script></body></html>
